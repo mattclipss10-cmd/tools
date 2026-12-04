@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice & Quote Maker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Invoices">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="robots" content="noindex,nofollow">
+
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--muted:#6b7280;--line:#e3e6ea;--accent:#2563eb;--accent-ink:#fff;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header.top{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header.top h1{font-size:16px;margin:0;font-weight:650}
+nav.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.tabs button{border:0;background:none;padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font:inherit;font-weight:550}
+nav.tabs button.on{background:#e8efff;color:var(--accent)}
+main{max-width:1180px;margin:0 auto;padding:20px}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 12px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:60px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit;font-weight:550;color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.small{padding:4px 9px;font-size:12px}
+.btn.danger{color:var(--bad)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table.items{width:100%;border-collapse:collapse}
+table.items td{padding:3px 2px;vertical-align:top}
+table.items input{padding:6px 7px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 14px;cursor:pointer;font:inherit}
+.seg button.on{background:var(--accent);color:#fff}
+.list{width:100%;border-collapse:collapse}
+.list th,.list td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+.list th{font-size:12px;color:var(--muted);font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:650}
+.pill.paid{background:#dcfce7;color:var(--ok)}.pill.unpaid{background:#fef3c7;color:var(--warn)}.pill.overdue{background:#fee2e2;color:var(--bad)}.pill.quote{background:#e0e7ff;color:#3730a3}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat b{display:block;font-size:22px;margin-top:4px}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+/* Document preview */
+.paper{background:#fff;border:1px solid var(--line);border-radius:4px;padding:44px 48px;min-height:900px;box-shadow:0 2px 12px rgba(0,0,0,.05);color:#111}
+.doc-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.doc-head img{max-height:70px;max-width:200px;object-fit:contain;margin-bottom:8px}
+.doc-title{font-size:30px;font-weight:700;letter-spacing:.02em;color:var(--brand,#2563eb);text-align:right}
+.doc-meta{text-align:right;font-size:13px;margin-top:6px}
+.doc-meta div{margin:2px 0}
+.doc-parties{display:flex;gap:40px;margin:32px 0 24px;font-size:13px}
+.doc-parties h4{margin:0 0 4px;font-size:11px;text-transform:uppercase;color:#6b7280;letter-spacing:.05em}
+.doc-table{width:100%;border-collapse:collapse;font-size:13px}
+.doc-table th{background:var(--brand,#2563eb);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+.doc-table td{padding:9px 10px;border-bottom:1px solid #eee}
+.doc-table .r{text-align:right}
+.doc-totals{margin-left:auto;width:280px;margin-top:14px;font-size:13px}
+.doc-totals div{display:flex;justify-content:space-between;padding:5px 10px}
+.doc-totals .grand{font-size:16px;font-weight:700;border-top:2px solid var(--brand,#2563eb);margin-top:4px;padding-top:9px}
+.doc-notes{margin-top:36px;font-size:12.5px;white-space:pre-wrap;color:#333}
+.doc-notes h4{margin:0 0 4px;font-size:11px;text-transform:uppercase;color:#6b7280}
+.stamp{display:inline-block;border:3px solid var(--ok);color:var(--ok);font-weight:800;font-size:22px;padding:4px 14px;border-radius:6px;transform:rotate(-8deg);margin-top:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+@media print{
+  body{background:#fff}
+  header.top,.no-print,.toast{display:none!important}
+  main{padding:0;max-width:none}
+  .grid{display:block}
+  .paper{border:0;box-shadow:none;padding:0;min-height:0}
+  @page{margin:16mm}
+}
+
+/* MOBILE (03/12/2026): phone layout */
+html,body{max-width:100%;overflow-x:hidden}
+main>*,.grid>*,.card,.panel{min-width:0}
+input,select,textarea,button{max-width:100%;box-sizing:border-box}
+img,canvas,video,table{max-width:100%}
+@media(max-width:600px){
+ header{flex-wrap:wrap;gap:8px}
+ nav,nav.tabs{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+ nav button,nav a,nav.tabs button{flex:0 0 auto}
+ main{padding:12px !important;gap:12px !important}
+ .row,.two,.cols{grid-template-columns:1fr !important}
+ input,select,textarea{font-size:16px} /* avoid iOS zoom */
+ .actions button,.actions a{flex:1 1 auto}
+ .doc-totals{width:100% !important}
+ .doc,.sheet{overflow-x:auto}
+ table{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header class="top no-print">
+  <h1>Invoice &amp; Quote Maker</h1>
+  <nav class="tabs">
+    <button data-tab="editor" class="on">New / Edit</button>
+    <button data-tab="docs">My Documents</button>
+    <button data-tab="clients">Clients</button>
+    <button data-tab="settings">My Business</button>
+  </nav>
+</header>
+
+<main>
+<!-- EDITOR -->
+<section id="tab-editor">
+  <div class="grid">
+    <div class="no-print">
+      <div class="card">
+        <div class="row" style="align-items:center">
+          <div class="seg" id="kindSeg"><button data-k="invoice" class="on">Invoice</button><button data-k="quote">Quote / Estimate</button></div>
+          <button class="btn small" id="newDoc" style="flex:0 0 auto">+ New</button>
+        </div>
+        <div class="row">
+          <div><label>Number</label><input id="f-number"></div>
+          <div><label>Date</label><input id="f-date" type="date"></div>
+        </div>
+        <div class="row">
+          <div><label id="dueLabel">Due date</label><input id="f-due" type="date"></div>
+          <div><label>Currency</label><select id="f-currency"><option>USD</option><option>CAD</option><option>EUR</option><option>GBP</option><option>MXN</option><option>AUD</option></select></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Bill to</h2>
+        <label>Saved client</label>
+        <select id="clientPick"><option value="">— Type a new client below —</option></select>
+        <label>Name / Company</label><input id="c-name">
+        <label>Email</label><input id="c-email" type="email">
+        <label>Address</label><textarea id="c-address" rows="2"></textarea>
+        <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="c-save" style="width:auto" checked> Save to my clients</label>
+      </div>
+
+      <div class="card">
+        <h2>Items</h2>
+        <table class="items"><tbody id="items"></tbody></table>
+        <button class="btn small" id="addItem" style="margin-top:6px">+ Add line</button>
+        <div class="row" style="margin-top:8px">
+          <div><label>Sales tax %</label><input id="f-tax" type="number" step="0.001" min="0"></div>
+          <div><label>Discount</label><input id="f-discount" type="number" step="0.01" min="0"></div>
+          <div><label>Discount type</label><select id="f-disctype"><option value="amt">$ amount</option><option value="pct">% percent</option></select></div>
+        </div>
+        <div class="row">
+          <div><label>Amount already paid / deposit</label><input id="f-paid" type="number" step="0.01" min="0"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Notes &amp; terms</h2>
+        <textarea id="f-notes" rows="4"></textarea>
+        <div class="actions">
+          <button class="btn primary" id="saveBtn">Save</button>
+          <button class="btn" id="printBtn">Download PDF / Print</button>
+          <button class="btn" id="emailBtn">Email to client</button>
+          <button class="btn hidden" id="toInvoiceBtn">Convert to invoice</button>
+        </div>
+        <p class="muted" style="font-size:12px;margin:10px 0 0">PDF tip: in the print window choose <b>“Save as PDF”</b> as the printer.</p>
+      </div>
+    </div>
+
+    <div><div class="paper" id="paper"></div></div>
+  </div>
+</section>
+
+<!-- DOCUMENTS -->
+<section id="tab-docs" class="hidden">
+  <div class="stats" id="stats"></div>
+  <div class="card">
+    <div class="row" style="align-items:center;margin-bottom:8px">
+      <input id="docSearch" placeholder="Search by client or number…">
+      <select id="docFilter" style="max-width:180px"><option value="all">All</option><option value="unpaid">Unpaid</option><option value="overdue">Overdue</option><option value="paid">Paid</option><option value="quote">Quotes</option></select>
+      <button class="btn" id="csvBtn" style="flex:0 0 auto">Export CSV</button>
+    </div>
+    <table class="list"><thead><tr><th>Number</th><th>Client</th><th>Date</th><th>Due</th><th class="r">Total</th><th>Status</th><th></th></tr></thead><tbody id="docRows"></tbody></table>
+    <p class="muted" id="docEmpty">No documents yet. Create your first invoice in “New / Edit”.</p>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<section id="tab-clients" class="hidden">
+  <div class="card">
+    <table class="list"><thead><tr><th>Client</th><th>Email</th><th>Documents</th><th>Billed</th><th>Owed</th><th></th></tr></thead><tbody id="clientRows"></tbody></table>
+    <p class="muted" id="clientEmpty">Clients are saved automatically when you save a document.</p>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="tab-settings" class="hidden">
+  <div class="grid">
+    <div class="card">
+      <h2>Your business</h2>
+      <label>Business name</label><input id="s-name">
+      <label>Your name (optional)</label><input id="s-owner">
+      <label>Email</label><input id="s-email">
+      <label>Phone</label><input id="s-phone">
+      <label>Address</label><textarea id="s-address" rows="3"></textarea>
+      <label>Website (optional)</label><input id="s-web">
+      <label>Logo</label><input id="s-logo" type="file" accept="image/*">
+      <div class="actions"><button class="btn small danger" id="s-logo-clear">Remove logo</button></div>
+      <label>Brand color</label><input id="s-color" type="color" style="height:40px;padding:3px">
+    </div>
+    <div>
+      <div class="card">
+        <h2>Defaults</h2>
+        <div class="row">
+          <div><label>Invoice prefix</label><input id="s-prefix-inv"></div>
+          <div><label>Quote prefix</label><input id="s-prefix-q"></div>
+        </div>
+        <div class="row">
+          <div><label>Next invoice #</label><input id="s-next-inv" type="number" min="1"></div>
+          <div><label>Next quote #</label><input id="s-next-q" type="number" min="1"></div>
+        </div>
+        <div class="row">
+          <div><label>Payment terms (days)</label><input id="s-terms" type="number" min="0"></div>
+          <div><label>Default sales tax %</label><input id="s-tax" type="number" step="0.001" min="0"></div>
+        </div>
+        <label>Default notes (payment instructions, thank-you message…)</label>
+        <textarea id="s-notes" rows="4"></textarea>
+      </div>
+      <div class="card">
+        <h2>Backup</h2>
+        <p class="muted" style="margin-top:0">Everything is stored only on this computer, in this browser. Download a backup now and then, or to move your data to another computer.</p>
+        <div class="actions">
+          <button class="btn" id="backupBtn">Download backup</button>
+          <label class="btn" style="margin:0;color:var(--ink)">Restore backup<input type="file" id="restoreIn" accept=".json" class="hidden"></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const KEY='iqm.v1';
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+Number(n||0));return x.toISOString().slice(0,10)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+
+let mem=null;
+function load(){
+  try{const r=localStorage.getItem(KEY); if(r) return JSON.parse(r);}catch(e){}
+  return mem||{settings:{name:'',owner:'',email:'',phone:'',address:'',web:'',logo:'',color:'#2563eb',prefixInv:'INV-',prefixQ:'Q-',nextInv:1001,nextQ:101,terms:14,tax:0,notes:'Thank you for your business!\nPayment accepted by: Zelle, Venmo, check or card.'},docs:[],clients:[]};
+}
+let db=load();
+function persist(){
+  mem=db;
+  try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){toast('Could not save — browser storage is full or blocked. Download a backup.');}
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+function money(n,cur){try{return new Intl.NumberFormat('en-US',{style:'currency',currency:cur||'USD'}).format(n||0)}catch(e){return (cur||'$')+' '+(n||0).toFixed(2)}}
+function fmtDate(d){if(!d)return '';const x=new Date(d+'T12:00:00');return x.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function showTab(t){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  ['editor','docs','clients','settings'].forEach(x=>$('tab-'+x).classList.toggle('hidden',x!==t));
+  if(t==='docs')renderDocs(); if(t==='clients')renderClients(); if(t==='settings')fillSettings(); if(t==='editor'){fillClientPick();render();}
+}
+
+/* ---------- Document model ---------- */
+let cur=null;
+function blankDoc(kind){
+  const s=db.settings;
+  const num=kind==='quote'?s.prefixQ+s.nextQ:s.prefixInv+s.nextInv;
+  return {id:uid(),kind,number:num,date:today(),due:addDays(today(),kind==='quote'?30:s.terms),currency:'USD',
+    client:{name:'',email:'',address:''},items:[{desc:'',qty:1,rate:0}],tax:s.tax||0,discount:0,disctype:'amt',paid:0,
+    notes:s.notes||'',status:kind==='quote'?'quote':'unpaid',saved:false};
+}
+function totals(d){
+  const sub=d.items.reduce((a,i)=>a+(Number(i.qty)||0)*(Number(i.rate)||0),0);
+  const disc=d.disctype==='pct'?sub*(Number(d.discount)||0)/100:(Number(d.discount)||0);
+  const taxable=Math.max(0,sub-disc);
+  const tax=taxable*(Number(d.tax)||0)/100;
+  const total=taxable+tax;
+  const paid=Number(d.paid)||0;
+  return {sub,disc,tax,total,paid,balance:Math.max(0,total-paid)};
+}
+function statusOf(d){
+  if(d.kind==='quote')return 'quote';
+  if(d.status==='paid')return 'paid';
+  if(d.due && d.due<today())return 'overdue';
+  return 'unpaid';
+}
+
+/* ---------- Editor binding ---------- */
+const fields={number:'f-number',date:'f-date',due:'f-due',currency:'f-currency',tax:'f-tax',discount:'f-discount',disctype:'f-disctype',paid:'f-paid',notes:'f-notes'};
+function fillEditor(){
+  for(const k in fields)$(fields[k]).value=cur[k]??'';
+  $('c-name').value=cur.client.name;$('c-email').value=cur.client.email;$('c-address').value=cur.client.address;
+  document.querySelectorAll('#kindSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur.kind));
+  $('dueLabel').textContent=cur.kind==='quote'?'Valid until':'Due date';
+  $('toInvoiceBtn').classList.toggle('hidden',!(cur.kind==='quote'&&cur.saved));
+  renderItems();render();
+}
+for(const k in fields){$(fields[k]).addEventListener('input',e=>{cur[k]=e.target.value;render()})}
+['name','email','address'].forEach(k=>$('c-'+k).addEventListener('input',e=>{cur.client[k]=e.target.value;render()}));
+document.querySelectorAll('#kindSeg button').forEach(b=>b.onclick=()=>{
+  if(cur.kind===b.dataset.k)return;
+  if(!cur.saved){const keep={client:cur.client,items:cur.items,notes:cur.notes,tax:cur.tax};cur=blankDoc(b.dataset.k);Object.assign(cur,keep);}
+  else{cur.kind=b.dataset.k;}
+  fillEditor();
+});
+$('newDoc').onclick=()=>{cur=blankDoc(cur?cur.kind:'invoice');fillEditor();$('clientPick').value='';};
+
+function renderItems(){
+  const tb=$('items');tb.innerHTML='';
+  cur.items.forEach((it,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="width:55%"><input placeholder="Description" value="${esc(it.desc)}" data-f="desc"></td>
+      <td style="width:14%"><input type="number" step="any" min="0" placeholder="Qty" value="${esc(it.qty)}" data-f="qty"></td>
+      <td style="width:22%"><input type="number" step="0.01" min="0" placeholder="Rate" value="${esc(it.rate)}" data-f="rate"></td>
+      <td><button class="btn small danger" title="Remove">×</button></td>`;
+    tr.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{it[inp.dataset.f]=inp.value;render()});
+    tr.querySelector('button').onclick=()=>{cur.items.splice(i,1);if(!cur.items.length)cur.items.push({desc:'',qty:1,rate:0});renderItems();render()};
+    tb.appendChild(tr);
+  });
+}
+$('addItem').onclick=()=>{cur.items.push({desc:'',qty:1,rate:0});renderItems();const ins=$('items').querySelectorAll('tr:last-child input');ins[0]&&ins[0].focus()};
+
+function fillClientPick(){
+  const p=$('clientPick');const v=p.value;
+  p.innerHTML='<option value="">— Type a new client below —</option>'+db.clients.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  p.value=v;
+}
+$('clientPick').onchange=e=>{const c=db.clients.find(x=>x.id===e.target.value);if(c){cur.client={name:c.name,email:c.email,address:c.address};fillEditor();}};
+
+/* ---------- Preview ---------- */
+function render(){
+  if(!cur)return;
+  const s=db.settings,t=totals(cur),st=statusOf(cur);
+  const title=cur.kind==='quote'?'ESTIMATE':'INVOICE';
+  const paper=$('paper');paper.style.setProperty('--brand',s.color||'#2563eb');
+  const rows=cur.items.filter(i=>i.desc||Number(i.rate)).map(i=>`<tr><td>${esc(i.desc)}</td><td class="r">${esc(i.qty)}</td><td class="r">${money(Number(i.rate)||0,cur.currency)}</td><td class="r">${money((Number(i.qty)||0)*(Number(i.rate)||0),cur.currency)}</td></tr>`).join('')||'<tr><td colspan="4" style="color:#999">Add your first line item on the left</td></tr>';
+  paper.innerHTML=`
+  <div class="doc-head">
+    <div>
+      ${s.logo?`<img src="${s.logo}" alt="">`:''}
+      <div style="font-weight:700;font-size:17px">${esc(s.name||'Your Business Name')}</div>
+      <div style="font-size:13px;white-space:pre-wrap;color:#444">${esc([s.owner,s.address,s.phone,s.email,s.web].filter(Boolean).join('\n')||'Set your details in “My Business”')}</div>
+    </div>
+    <div>
+      <div class="doc-title">${title}</div>
+      <div class="doc-meta">
+        <div><b>${cur.kind==='quote'?'Estimate':'Invoice'} #:</b> ${esc(cur.number)}</div>
+        <div><b>Date:</b> ${fmtDate(cur.date)}</div>
+        ${cur.due?`<div><b>${cur.kind==='quote'?'Valid until':'Due'}:</b> ${fmtDate(cur.due)}</div>`:''}
+      </div>
+      ${st==='paid'?'<div style="text-align:right"><span class="stamp">PAID</span></div>':''}
+    </div>
+  </div>
+  <div class="doc-parties">
+    <div><h4>Bill to</h4><div style="font-weight:600">${esc(cur.client.name||'Client name')}</div><div style="white-space:pre-wrap">${esc(cur.client.address)}</div><div>${esc(cur.client.email)}</div></div>
+  </div>
+  <table class="doc-table"><thead><tr><th>Description</th><th class="r" style="width:70px">Qty</th><th class="r" style="width:110px">Rate</th><th class="r" style="width:120px">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="doc-totals">
+    <div><span>Subtotal</span><span>${money(t.sub,cur.currency)}</span></div>
+    ${t.disc?`<div><span>Discount${cur.disctype==='pct'?' ('+esc(cur.discount)+'%)':''}</span><span>−${money(t.disc,cur.currency)}</span></div>`:''}
+    ${Number(cur.tax)?`<div><span>Sales tax (${esc(cur.tax)}%)</span><span>${money(t.tax,cur.currency)}</span></div>`:''}
+    <div class="grand"><span>Total</span><span>${money(t.total,cur.currency)}</span></div>
+    ${t.paid?`<div><span>Paid / deposit</span><span>−${money(t.paid,cur.currency)}</span></div><div style="font-weight:700"><span>Balance due</span><span>${money(t.balance,cur.currency)}</span></div>`:''}
+  </div>
+  ${cur.notes?`<div class="doc-notes"><h4>Notes</h4>${esc(cur.notes)}</div>`:''}`;
+}
+
+/* ---------- Save / actions ---------- */
+function saveCurrent(silent){
+  if(!cur.client.name.trim()){toast('Add the client name first');$('c-name').focus();return false;}
+  const s=db.settings;
+  if(!cur.saved){
+    cur.saved=true;
+    if(cur.kind==='quote'&&cur.number===s.prefixQ+s.nextQ)s.nextQ++;
+    if(cur.kind==='invoice'&&cur.number===s.prefixInv+s.nextInv)s.nextInv++;
+  }
+  cur.updated=new Date().toISOString();
+  const i=db.docs.findIndex(d=>d.id===cur.id);
+  const copy=JSON.parse(JSON.stringify(cur));
+  if(i>=0)db.docs[i]=copy;else db.docs.unshift(copy);
+  if($('c-save').checked){
+    const n=cur.client.name.trim().toLowerCase();
+    let c=db.clients.find(x=>x.name.trim().toLowerCase()===n);
+    if(c){c.email=cur.client.email||c.email;c.address=cur.client.address||c.address;}
+    else db.clients.push({id:uid(),...cur.client});
+  }
+  persist();fillClientPick();fillEditor();
+  if(!silent)toast('Saved ✓');
+  return true;
+}
+$('saveBtn').onclick=()=>saveCurrent();
+$('printBtn').onclick=()=>{if(saveCurrent(true)){const old=document.title;document.title=(cur.kind==='quote'?'Estimate ':'Invoice ')+cur.number+' - '+cur.client.name;window.print();document.title=old;}};
+$('emailBtn').onclick=()=>{
+  if(!saveCurrent(true))return;
+  const s=db.settings,t=totals(cur),k=cur.kind==='quote'?'estimate':'invoice';
+  const sub=`${k==='quote'?'Estimate':'Invoice'} ${cur.number} from ${s.name||'us'}`;
+  const body=`Hi ${cur.client.name},\n\nPlease find attached ${k} ${cur.number} for ${money(cur.kind==='quote'?t.total:t.balance,cur.currency)}${cur.due&&cur.kind!=='quote'?', due '+fmtDate(cur.due):''}.\n\n${cur.notes||''}\n\nThank you,\n${s.owner||s.name||''}`;
+  location.href=`mailto:${encodeURIComponent(cur.client.email||'')}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+  toast('Tip: attach the PDF you downloaded with “Download PDF”');
+};
+$('toInvoiceBtn').onclick=()=>{
+  const q=cur;const inv=blankDoc('invoice');
+  Object.assign(inv,{client:{...q.client},items:JSON.parse(JSON.stringify(q.items)),tax:q.tax,discount:q.discount,disctype:q.disctype,currency:q.currency,notes:db.settings.notes||q.notes,fromQuote:q.number});
+  cur=inv;fillEditor();toast('Quote copied into a new invoice — review and Save');
+};
+
+/* ---------- Documents list ---------- */
+function renderDocs(){
+  const q=$('docSearch').value.trim().toLowerCase(),f=$('docFilter').value;
+  const docs=db.docs.filter(d=>{const st=statusOf(d);if(f!=='all'&&st!==f)return false;return !q||d.client.name.toLowerCase().includes(q)||d.number.toLowerCase().includes(q)});
+  let owed=0,overdue=0,paidMonth=0;const m=today().slice(0,7);
+  db.docs.forEach(d=>{const t=totals(d),st=statusOf(d);if(st==='unpaid'||st==='overdue')owed+=t.balance;if(st==='overdue')overdue+=t.balance;if(st==='paid'&&(d.paidOn||d.date).slice(0,7)===m)paidMonth+=t.total});
+  $('stats').innerHTML=`<div class="stat"><span class="muted">Outstanding</span><b>${money(owed)}</b></div><div class="stat"><span class="muted">Overdue</span><b style="color:var(--bad)">${money(overdue)}</b></div><div class="stat"><span class="muted">Paid this month</span><b style="color:var(--ok)">${money(paidMonth)}</b></div><div class="stat"><span class="muted">Documents</span><b>${db.docs.length}</b></div>`;
+  $('docRows').innerHTML=docs.map(d=>{const t=totals(d),st=statusOf(d);return `<tr>
+    <td><b>${esc(d.number)}</b></td><td>${esc(d.client.name)}</td><td>${fmtDate(d.date)}</td><td>${fmtDate(d.due)}</td>
+    <td class="r">${money(t.total,d.currency)}</td><td><span class="pill ${st}">${st}</span></td>
+    <td style="white-space:nowrap"><button class="btn small" data-a="open" data-id="${d.id}">Open</button>
+    ${d.kind==='invoice'?`<button class="btn small" data-a="paid" data-id="${d.id}">${st==='paid'?'Mark unpaid':'Mark paid'}</button>`:''}
+    <button class="btn small" data-a="dup" data-id="${d.id}">Duplicate</button>
+    <button class="btn small danger" data-a="del" data-id="${d.id}">Delete</button></td></tr>`}).join('');
+  $('docEmpty').classList.toggle('hidden',docs.length>0);
+}
+$('docSearch').oninput=renderDocs;$('docFilter').onchange=renderDocs;
+$('docRows').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const d=db.docs.find(x=>x.id===b.dataset.id);if(!d)return;
+  if(b.dataset.a==='open'){cur=JSON.parse(JSON.stringify(d));showTab('editor');fillEditor();}
+  if(b.dataset.a==='paid'){if(d.status==='paid'){d.status='unpaid';delete d.paidOn}else{d.status='paid';d.paidOn=today()}persist();renderDocs();}
+  if(b.dataset.a==='dup'){const n=blankDoc(d.kind);Object.assign(n,{client:{...d.client},items:JSON.parse(JSON.stringify(d.items)),tax:d.tax,discount:d.discount,disctype:d.disctype,currency:d.currency,notes:d.notes});cur=n;showTab('editor');fillEditor();toast('Copy created — review and Save');}
+  if(b.dataset.a==='del'){if(confirm('Delete '+d.number+'? This cannot be undone.')){db.docs=db.docs.filter(x=>x.id!==d.id);persist();renderDocs();}}
+};
+$('csvBtn').onclick=()=>{
+  const head=['Type','Number','Client','Email','Date','Due','Subtotal','Discount','Tax','Total','Paid','Balance','Status','Currency'];
+  const rows=db.docs.map(d=>{const t=totals(d);return [d.kind,d.number,d.client.name,d.client.email,d.date,d.due,t.sub.toFixed(2),t.disc.toFixed(2),t.tax.toFixed(2),t.total.toFixed(2),t.paid.toFixed(2),t.balance.toFixed(2),statusOf(d),d.currency]});
+  const csv=[head,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  download('invoices-'+today()+'.csv',csv,'text/csv');
+};
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+/* ---------- Clients ---------- */
+function renderClients(){
+  $('clientRows').innerHTML=db.clients.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>{
+    const ds=db.docs.filter(d=>d.client.name.trim().toLowerCase()===c.name.trim().toLowerCase()&&d.kind==='invoice');
+    const billed=ds.reduce((a,d)=>a+totals(d).total,0),owed=ds.filter(d=>statusOf(d)!=='paid').reduce((a,d)=>a+totals(d).balance,0);
+    return `<tr><td><b>${esc(c.name)}</b><div class="muted" style="white-space:pre-wrap;font-size:12px">${esc(c.address)}</div></td><td>${esc(c.email)}</td><td>${ds.length}</td><td>${money(billed)}</td><td>${owed?`<b style="color:var(--warn)">${money(owed)}</b>`:'—'}</td>
+    <td style="white-space:nowrap"><button class="btn small" data-a="inv" data-id="${c.id}">New invoice</button> <button class="btn small danger" data-a="del" data-id="${c.id}">Remove</button></td></tr>`}).join('');
+  $('clientEmpty').classList.toggle('hidden',db.clients.length>0);
+}
+$('clientRows').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const c=db.clients.find(x=>x.id===b.dataset.id);if(!c)return;
+  if(b.dataset.a==='inv'){cur=blankDoc('invoice');cur.client={name:c.name,email:c.email,address:c.address};showTab('editor');fillEditor();}
+  if(b.dataset.a==='del'&&confirm('Remove '+c.name+' from your client list? Their documents are kept.')){db.clients=db.clients.filter(x=>x.id!==c.id);persist();renderClients();}
+};
+
+/* ---------- Settings ---------- */
+const sMap={name:'s-name',owner:'s-owner',email:'s-email',phone:'s-phone',address:'s-address',web:'s-web',color:'s-color',prefixInv:'s-prefix-inv',prefixQ:'s-prefix-q',nextInv:'s-next-inv',nextQ:'s-next-q',terms:'s-terms',tax:'s-tax',notes:'s-notes'};
+function fillSettings(){for(const k in sMap)$(sMap[k]).value=db.settings[k]??''}
+for(const k in sMap){$(sMap[k]).addEventListener('input',e=>{let v=e.target.value;if(['nextInv','nextQ','terms'].includes(k))v=parseInt(v)||0;if(k==='tax')v=parseFloat(v)||0;db.settings[k]=v;persist();})}
+$('s-logo').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();const rd=new FileReader();
+  rd.onload=()=>{img.onload=()=>{const sc=Math.min(1,400/img.width,200/img.height);const cv=document.createElement('canvas');cv.width=img.width*sc;cv.height=img.height*sc;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);db.settings.logo=cv.toDataURL('image/png');persist();toast('Logo saved')};img.src=rd.result};
+  rd.readAsDataURL(f);
+};
+$('s-logo-clear').onclick=()=>{db.settings.logo='';persist();toast('Logo removed')};
+$('backupBtn').onclick=()=>download('invoice-maker-backup-'+today()+'.json',JSON.stringify(db,null,1),'application/json');
+$('restoreIn').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings||!Array.isArray(d.docs))throw 0;if(confirm('Replace all current data with this backup?')){db=d;persist();fillSettings();toast('Backup restored')}}catch(x){toast('That file is not a valid backup')}};
+  r.readAsText(f);
+};
+
+/* ---------- Start ---------- */
+cur=blankDoc('invoice');fillClientPick();fillEditor();
+if(!db.settings.name)setTimeout(()=>toast('Start by adding your business details in “My Business”'),600);
+})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
